@@ -1,4 +1,4 @@
-# OS_PlugNode-Linux
+# OS_PlugNode-Linux project
 
 1. Problem Statement
 Traditional IoT gateways often require manual configuration, sensor-specific setup, and service restarts when integrating new devices. These requirements increase deployment complexity and maintenance effort. General-purpose operating systems may also include unnecessary services and components for a dedicated IoT gateway.
