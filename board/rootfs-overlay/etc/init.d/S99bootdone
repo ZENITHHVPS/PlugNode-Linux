@@ -1,3 +1,0 @@
-#!/bin/sh
-# Records seconds from kernel start to end of boot (Module 9 benchmark)
-[ "$1" = "start" ] && cut -d' ' -f1 /proc/uptime > /tmp/boot-seconds.txt

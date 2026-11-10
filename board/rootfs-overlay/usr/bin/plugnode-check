@@ -1,8 +1,0 @@
-#!/bin/sh
-# Run on the Pi after every flash: every line should say OK
-for c in python3 gpiodetect mosquitto mosquitto_pub wpa_supplicant sshd ssh-keygen openssl sqlite3 findmnt lsblk mkfs.ext4 iptables lighttpd chronyc jq htop iperf3 stress-ng tcpdump bash lsof; do
-  command -v $c >/dev/null && echo "OK   $c" || echo "MISS $c"
-done
-for m in paho.mqtt.client sqlite3 gpiod psutil ssl; do
-  python3 -c "import $m" 2>/dev/null && echo "OK   python:$m" || echo "MISS python:$m"
-done
