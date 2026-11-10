@@ -1,0 +1,23 @@
+ Copy to board/plugnode/rootfs-overlay/etc/wpa_supplicant.conf and fill in.
+# The real file is gitignored: never commit passwords.
+ctrl_interface=/var/run/wpa_supplicant
+ap_scan=1
+country=IN
+
+# 1) MAIN: phone hotspot (set the hotspot to 2.4 GHz and WPA2 if the phone allows)
+network={
+    ssid="WIFI_NAME"
+    psk="Placeholder pw"
+    key_mgmt=WPA-PSK
+    priority=20
+}
+
+# 2) OPTIONAL: campus Wi-Fi. STUDENTS only lets in registered MAC addresses,
+#    so this works only after the Pi's wlan0 MAC is registered with IT
+#    (the MAC is in plugnode-boot-report.txt). Remove the leading '#' to use it.
+#network={
+#    ssid="STUDENTS"
+#    psk="YOUR_WIFI_PASSWORD"
+#    key_mgmt=WPA-PSK
+#    priority=10
+#}

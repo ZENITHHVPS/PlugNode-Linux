@@ -1,0 +1,4 @@
+# PlugNode lab setting: Member 3 replaces this with key-only login
+PermitRootLogin yes
+PasswordAuthentication yes
+Subsystem sftp /usr/libexec/sftp-server
