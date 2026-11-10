@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Stand-in for the compiled dht11_read helper, used by the test suite.
+
+Behaves like the real helper's contract: one JSON object on stdout and a
+non-zero exit code on failure.  If the file named by $FAKE_DHT11_FAIL_FLAG
+exists the read "fails", which lets the tests simulate a disconnected sensor
+and then watch the service recover.
+"""
+
+import json
+import os
+import sys
+
+flag = os.environ.get("FAKE_DHT11_FAIL_FLAG")
+
+if flag and os.path.exists(flag):
+    print(json.dumps({"ok": False, "error": "timeout", "attempts": 3}))
+    sys.exit(2)
+
+print(json.dumps({"ok": True, "temperature_c": 26.5, "humidity_pct": 58.0,
+                  "attempts": 1}))
+sys.exit(0)

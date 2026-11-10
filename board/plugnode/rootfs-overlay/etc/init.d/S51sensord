@@ -1,0 +1,151 @@
+#!/bin/sh
+#
+# Start the PlugNode sensor-management service (member 2).
+#
+# BusyBox init runs every /etc/init.d/S* script in numeric order, so this
+# file is the service's "unit": S51 runs after S40network.  sensord itself
+# does not need the network (it publishes to a local socket), but starting
+# after networking keeps the boot order in the log readable and lets the
+# MQTT bridge start later as S52/S53.
+#
+#   S51sensord start | stop | restart | reload | status
+#
+# reload sends SIGHUP: sensord re-reads /etc/plugnode/sensors.json and
+# restarts its workers without dropping the service.
+#
+
+DAEMON=/opt/plugnode/sensord.py
+SUPERVISOR=/opt/plugnode/supervise.sh
+CONF=/etc/plugnode/sensord.conf
+PIDFILE=/run/plugnode/supervisor.pid
+STOPFILE=/run/plugnode/stop-request
+LOGFILE=/var/log/plugnode/sensord.log
+# Optional least-privilege mode (member 3 owns the user/group setup):
+# SENSORD_RUNAS=plugnode drops root before sensord starts.
+RUNAS=${SENSORD_RUNAS:-}
+
+# ---- helpers ---------------------------------------------------------
+
+ensure_runtime_dir() {
+    # sensord needs a writable volatile directory.  With a read-only root
+    # filesystem /run must be a tmpfs; mount it if nobody else did.
+    if [ ! -d /run ]; then
+        mkdir -p /run 2>/dev/null
+    fi
+    if ! touch /run/.plugnode-write-test 2>/dev/null; then
+        mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run 2>/dev/null
+    else
+        rm -f /run/.plugnode-write-test
+    fi
+    mkdir -p /run/plugnode /var/log/plugnode 2>/dev/null
+}
+
+spawn() {
+    if command -v start-stop-daemon >/dev/null 2>&1; then
+        if [ -n "$RUNAS" ]; then
+            start-stop-daemon -S -q -b -m -p "$PIDFILE" -c "$RUNAS" \
+                -x "$SUPERVISOR"
+        else
+            start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$SUPERVISOR"
+        fi
+    else
+        # fallback: no start-stop-daemon in this BusyBox build
+        setsid "$SUPERVISOR" >/dev/null 2>&1 &
+        echo $! > "$PIDFILE"
+    fi
+}
+
+kill_pidfile() {
+    [ -f "$PIDFILE" ] || return 0
+    pid=$(cat "$PIDFILE" 2>/dev/null)
+    [ -n "$pid" ] || return 0
+    kill "$pid" 2>/dev/null
+    i=0
+    while [ -d "/proc/$pid" ] && [ $i -lt 50 ]; do
+        sleep 0.1 2>/dev/null || sleep 1
+        i=$(( i + 1 ))
+    done
+    [ -d "/proc/$pid" ] && kill -9 "$pid" 2>/dev/null
+    rm -f "$PIDFILE"
+    return 0
+}
+
+sensord_pids() {
+    pidof sensord.py 2>/dev/null
+}
+
+# ---- commands --------------------------------------------------------
+
+case "$1" in
+    start)
+        printf "Starting sensord: "
+        if [ ! -x "$DAEMON" ] || [ ! -x "$SUPERVISOR" ]; then
+            echo "FAIL (missing $DAEMON or $SUPERVISOR)"
+            exit 1
+        fi
+        ensure_runtime_dir
+        rm -f "$STOPFILE"
+        if [ -n "$(sensord_pids)" ]; then
+            echo "already running"
+            exit 0
+        fi
+        spawn
+        sleep 1
+        if [ -n "$(sensord_pids)" ]; then
+            echo "OK"
+        else
+            echo "FAIL (see $LOGFILE and logread)"
+            exit 1
+        fi
+        ;;
+    stop)
+        printf "Stopping sensord: "
+        touch "$STOPFILE" 2>/dev/null
+        kill_pidfile
+        for pid in $(sensord_pids); do
+            kill "$pid" 2>/dev/null
+        done
+        i=0
+        while [ -n "$(sensord_pids)" ] && [ $i -lt 100 ]; do
+            sleep 0.1 2>/dev/null || sleep 1
+            i=$(( i + 1 ))
+        done
+        for pid in $(sensord_pids); do
+            kill -9 "$pid" 2>/dev/null
+        done
+        echo "OK"
+        ;;
+    restart)
+        "$0" stop
+        "$0" start
+        ;;
+    reload)
+        printf "Reloading sensord registry: "
+        pids=$(sensord_pids)
+        if [ -z "$pids" ]; then
+            echo "FAIL (not running)"
+            exit 1
+        fi
+        for pid in $pids; do
+            kill -HUP "$pid"
+        done
+        echo "OK"
+        ;;
+    status)
+        pids=$(sensord_pids)
+        if [ -n "$pids" ]; then
+            echo "sensord is running (pid $pids)"
+            [ -f /run/plugnode/status.json ] && \
+                echo "status: /run/plugnode/status.json"
+            exit 0
+        fi
+        echo "sensord is not running"
+        exit 1
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|reload|status}"
+        exit 1
+        ;;
+esac
+
+exit 0

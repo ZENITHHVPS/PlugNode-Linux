@@ -1,0 +1,53 @@
+{
+  "schema": "plugnode.registry.v1",
+  "device_id": "plugnode-01",
+  "_comment": [
+    "Supported-device registry (member 2).",
+    "gpio = BCM number (NOT the physical pin number).",
+    "BCM4  = physical pin 7  -> DHT11 data (needs a 10k pull-up to 3V3)",
+    "BCM17 = physical pin 11 -> PIR OUT",
+    "Edit this file, then: /etc/init.d/S51sensord reload  (or reboot)."
+  ],
+  "sensors": [
+    {
+      "id": "dht11-1",
+      "type": "dht11",
+      "description": "DHT11 temperature and humidity, data on BCM4",
+      "gpio": 4,
+      "enabled": true,
+      "backend": "auto",
+      "poll_interval_s": 5.0,
+      "retries": 3,
+      "retry_backoff_s": 2.0,
+      "max_backoff_s": 60.0,
+      "max_read_failures": 3,
+      "options": {
+        "helper_path": "/opt/plugnode/bin/dht11_read",
+        "helper_retries": 3,
+        "helper_retry_delay_ms": 1100,
+        "helper_timeout_s": 12,
+        "iio_device_name": "dht11"
+      }
+    },
+    {
+      "id": "pir-1",
+      "type": "pir",
+      "description": "PIR motion detector output on BCM17",
+      "gpio": 17,
+      "enabled": true,
+      "backend": "auto",
+      "poll_interval_s": 0.2,
+      "retries": 1,
+      "retry_backoff_s": 2.0,
+      "max_backoff_s": 60.0,
+      "max_read_failures": 10,
+      "options": {
+        "active_high": true,
+        "hold_s": 3.0,
+        "repeat_s": 0.0,
+        "warmup_s": 30.0,
+        "chip": "gpiochip0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Buildroot options required by the sensor-management module (member 2)
+#
+# Member 1 already owns configs/plugnode_rpi4_defconfig.  These are the lines
+# this module needs added to it (a fragment is used here so the diff is easy
+# to review and to revert):
+#
+#   BR2_PACKAGE_PYTHON3=y                              REQUIRED  service runtime
+#   BR2_PACKAGE_LIBGPIOD=y                             REQUIRED  GPIO chardev
+#   BR2_PACKAGE_LIBGPIOD_TOOLS=y                       REQUIRED  gpioget used by the gpiod backend
+#   BR2_ROOTFS_POST_BUILD_SCRIPT=".../board/plugnode/post-build.sh"  REQUIRED  builds dht11_read
+#
+#   BR2_PACKAGE_PYTHON3_SSL=y                          later     needed by member 4 for MQTT over TLS
+#   BR2_PACKAGE_PYTHON_PAHO_MQTT=y                     optional  only for sink=mqtt (or member 4's bridge)
+#
+# Kernel side: see linux-plugnode-m2.fragment (CONFIG_GPIO_SYSFS, CONFIG_GPIOLIB).
+#
+BR2_PACKAGE_PYTHON3=y
+BR2_PACKAGE_LIBGPIOD=y
+BR2_PACKAGE_LIBGPIOD_TOOLS=y
+BR2_PACKAGE_PYTHON3_SSL=y
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_PLUGNODE_PATH)/board/plugnode/post-build.sh"

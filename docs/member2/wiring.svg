@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="640" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="21" font-weight="bold" fill="#111">PlugNode Linux — sensor wiring (member 2)</text>
+  <text x="30" y="56" font-size="13" fill="#555">BCM numbers are what appears in /etc/plugnode/sensors.json; physical pin numbers are what you count on the header.</text>
+
+  <!-- =================== DHT11 =================== -->
+  <rect x="60" y="90" width="270" height="150" rx="8" fill="#f4f8f4" stroke="#2e7d32" stroke-width="2"/>
+  <text x="195" y="114" font-size="15" font-weight="bold" text-anchor="middle" fill="#1b5e20">DHT11 (temperature + humidity)</text>
+  <text x="80" y="134" font-size="12" fill="#4a4a4a">4-pin module — or bare sensor + 10 kΩ</text>
+
+  <circle cx="330" cy="145" r="4.5" fill="#d32f2f"/>
+  <text x="318" y="149" font-size="13" text-anchor="end" fill="#333">VCC</text>
+  <circle cx="330" cy="180" r="4.5" fill="#2e7d32"/>
+  <text x="318" y="184" font-size="13" text-anchor="end" fill="#333">DATA</text>
+  <circle cx="330" cy="215" r="4.5" fill="#424242"/>
+  <text x="318" y="219" font-size="13" text-anchor="end" fill="#333">GND</text>
+
+  <!-- =================== PIR =================== -->
+  <rect x="60" y="270" width="270" height="150" rx="8" fill="#f3f7fb" stroke="#1565c0" stroke-width="2"/>
+  <text x="195" y="294" font-size="15" font-weight="bold" text-anchor="middle" fill="#0d47a1">HC-SR501 PIR (motion)</text>
+  <text x="80" y="314" font-size="12" fill="#4a4a4a">3-pin module — 5 V supply, 3.3 V-safe OUT</text>
+
+  <circle cx="330" cy="325" r="4.5" fill="#ef6c00"/>
+  <text x="318" y="329" font-size="13" text-anchor="end" fill="#333">VCC</text>
+  <circle cx="330" cy="360" r="4.5" fill="#1565c0"/>
+  <text x="318" y="364" font-size="13" text-anchor="end" fill="#333">OUT</text>
+  <circle cx="330" cy="395" r="4.5" fill="#424242"/>
+  <text x="318" y="399" font-size="13" text-anchor="end" fill="#333">GND</text>
+
+  <!-- =================== Pi header =================== -->
+  <rect x="820" y="82" width="160" height="320" rx="8" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <text x="900" y="104" font-size="13" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi 4</text>
+  <text x="900" y="120" font-size="11" text-anchor="middle" fill="#666">40-pin header (J8)</text>
+
+  <g font-size="12.5" fill="#222">
+    <rect x="832" y="130" width="136" height="26" rx="4" fill="#fdeaea" stroke="#d32f2f"/>
+    <text x="842" y="148">pin 1 · 3V3</text>
+    <rect x="832" y="177" width="136" height="26" rx="4" fill="#fdf0e3" stroke="#ef6c00"/>
+    <text x="842" y="195">pin 2 · 5V</text>
+    <rect x="832" y="224" width="136" height="26" rx="4" fill="#eeeeee" stroke="#424242"/>
+    <text x="842" y="242">pin 6 · GND</text>
+    <rect x="832" y="271" width="136" height="26" rx="4" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="842" y="289">pin 7 · GPIO4</text>
+    <rect x="832" y="318" width="136" height="26" rx="4" fill="#e3f0fb" stroke="#1565c0"/>
+    <text x="842" y="336">pin 11 · GPIO17</text>
+    <rect x="832" y="365" width="136" height="26" rx="4" fill="#eeeeee" stroke="#424242"/>
+    <text x="842" y="383">pin 14 · GND</text>
+  </g>
+
+  <!-- =================== wires =================== -->
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- DHT VCC -> pin1 3V3 -->
+    <path d="M330,145 H420 V143 H820" stroke="#d32f2f"/>
+    <!-- DHT DATA -> pin7 GPIO4 -->
+    <path d="M330,180 H470 V284 H820" stroke="#2e7d32"/>
+    <!-- DHT GND -> pin6 GND -->
+    <path d="M330,215 H520 V237 H820" stroke="#424242"/>
+    <!-- PIR VCC -> pin2 5V -->
+    <path d="M330,325 H570 V190 H820" stroke="#ef6c00"/>
+    <!-- PIR OUT -> pin11 GPIO17 -->
+    <path d="M330,360 H620 V331 H820" stroke="#1565c0"/>
+    <!-- PIR GND -> pin14 GND -->
+    <path d="M330,395 H670 V378 H820" stroke="#424242"/>
+  </g>
+
+  <!-- pull-up on the DHT11 data line: DATA -> 3V3 -->
+  <g stroke="#7b1fa2" stroke-width="2" stroke-dasharray="5 4" fill="none">
+    <path d="M450,143 V128"/>
+    <path d="M450,158 V180"/>
+  </g>
+  <rect x="441" y="128" width="18" height="30" rx="3" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <circle cx="450" cy="143" r="4" fill="#7b1fa2"/>
+  <circle cx="450" cy="180" r="4" fill="#7b1fa2"/>
+  <text x="466" y="138" font-size="12.5" fill="#6a1b9a">10 kΩ pull-up</text>
+  <text x="466" y="153" font-size="12.5" fill="#6a1b9a">(DATA → 3V3)</text>
+
+  <!-- wire annotations -->
+  <text x="360" y="139" font-size="12" fill="#b71c1c">3V3</text>
+  <text x="478" y="200" font-size="12" fill="#1b5e20">DATA · BCM4</text>
+  <text x="530" y="231" font-size="12" fill="#333">GND</text>
+  <text x="578" y="315" font-size="12" fill="#e65100">5V supply</text>
+  <text x="628" y="354" font-size="12" fill="#0d47a1">OUT · BCM17</text>
+  <text x="678" y="390" font-size="12" fill="#333">GND</text>
+
+  <!-- =================== notes =================== -->
+  <line x1="30" y1="452" x2="970" y2="452" stroke="#ddd" stroke-width="1"/>
+  <text x="30" y="478" font-size="13" font-weight="bold" fill="#111">Checks before you power on</text>
+  <text x="30" y="500" font-size="12.5" fill="#333">• Power the Pi off while wiring. Double-check 3V3 / 5V — swapping them destroys the DHT11.</text>
+  <text x="30" y="520" font-size="12.5" fill="#333">• DHT11 data must have a 10 kΩ pull-up to 3V3 (most blue breakout modules already do; a bare 4-pin sensor does not).</text>
+  <text x="30" y="540" font-size="12.5" fill="#333">• Do not move the DHT11 to GPIO2/3 (I²C, fixed pull-ups). Change the pin in /etc/plugnode/sensors.json, not in the code.</text>
+  <text x="30" y="560" font-size="12.5" fill="#333">• HC-SR501: allow 30–60 s warm-up after power-on; the service suppresses readings during that window (options.warmup_s).</text>
+  <text x="30" y="580" font-size="12.5" fill="#333">• Verify with:  sudo /opt/plugnode/bin/dht11_read --gpio 4     then     sensorctl.py read dht11-1</text>
+
+  <g font-size="12" fill="#444">
+    <rect x="30" y="600" width="14" height="10" fill="#d32f2f"/>
+    <text x="52" y="610">3V3</text>
+    <rect x="100" y="600" width="14" height="10" fill="#ef6c00"/>
+    <text x="122" y="610">5V</text>
+    <rect x="160" y="600" width="14" height="10" fill="#424242"/>
+    <text x="182" y="610">GND</text>
+    <rect x="230" y="600" width="14" height="10" fill="#2e7d32"/>
+    <text x="252" y="610">DHT11 DATA</text>
+    <rect x="350" y="600" width="14" height="10" fill="#1565c0"/>
+    <text x="372" y="610">PIR OUT</text>
+    <rect x="450" y="600" width="14" height="10" fill="#7b1fa2"/>
+    <text x="472" y="610">10 kΩ pull-up</text>
+  </g>
+</svg>
