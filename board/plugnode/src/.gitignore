@@ -1,2 +1,0 @@
-# the helper is compiled at image build time by post-build.sh
-dht11_read
