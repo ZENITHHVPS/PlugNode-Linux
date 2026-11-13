@@ -1,0 +1,17 @@
+#!/bin/sh
+# Writes boot/network status to the FAT boot partition (readable on Windows)
+[ "$1" = "start" ] || exit 0
+sleep 15                                   # give Wi-Fi + DHCP time to finish
+mkdir -p /mnt/boot
+mount -t vfat /dev/sda1 /mnt/boot || exit 0
+{
+  echo "=== PlugNode boot report ==="
+  date; uptime; uname -a; cat /proc/cmdline
+  echo "--- network (wlan0 MAC is the 'link/ether' line under wlan0) ---"
+  ip addr; ip route; cat /etc/resolv.conf
+  echo "--- wifi ---"; wpa_cli -i wlan0 status 2>&1
+  echo "--- services ---"; ps
+  echo "--- kernel messages (wifi, usb, errors) ---"
+  dmesg | grep -iE 'brcmfmac|wlan0|eth0|usb|error|fail' | tail -n 60
+} > /mnt/boot/plugnode-boot-report.txt 2>&1
+sync; umount /mnt/boot
