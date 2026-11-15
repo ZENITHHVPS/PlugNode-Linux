@@ -12,3 +12,14 @@ __pycache__/
 *.img
 *.img.xz
 *.log
+# Buildroot files
+/buildroot/
+/output/
+
+# Protect real Wi-Fi credentials
+/board/rootfs-overlay/etc/wpa_supplicant.conf
+
+# Generated images and logs
+*.img
+*.img.xz
+*.log
