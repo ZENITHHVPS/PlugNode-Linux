@@ -5,6 +5,9 @@
 # Protect real Wi-Fi credentials
 /board/rootfs-overlay/etc/wpa_supplicant.conf
 
+__pycache__/
+*.pyc
+
 # Generated images and logs
 *.img
 *.img.xz
