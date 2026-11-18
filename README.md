@@ -15,7 +15,8 @@ This project builds PlugNode Linux, a lightweight Linux distribution for the Ras
 - Reliability and security: persistent buffering during outages, a read-only root filesystem with separate writable storage, and key-based remote access.
 - Performance evaluation: a documented comparison with Raspberry Pi OS Lite on the same hardware.
 
-  Viewing the dashboard
+**Viewing the dashboard**
+
 Power on the PlugNode Pi on the same network as your computer.
 Find the Pi's IP address (router or hotspot device list, or plugnode-boot-report.txt on the boot partition of the USB drive).
 Open http:///dashboard.html in a browser.
