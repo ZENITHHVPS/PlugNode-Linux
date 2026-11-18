@@ -15,3 +15,21 @@ Reliability and Security: Implement persistent buffering during network outages,
 Performance Evaluation: Compare PlugNode Linux with Raspberry Pi OS Lite using image size, RAM usage, boot time, and running services under documented and consistent test conditions.
 Documentation and Testing: Provide reproducible build instructions, architecture documentation, functional test results, and a final demonstration. Signed OTA updates and rollback will be attempted as advanced objectives if time permits.
 
+## Viewing the dashboard
+
+1. Power on the PlugNode Pi on the same network as your computer.
+2. Find the Pi's IP address (router or hotspot device list, or
+   plugnode-boot-report.txt on the boot partition of the USB drive).
+3. Open http://<pi-ip>/dashboard.html in a browser.
+
+The page shows live temperature, humidity and motion. "Show graph" displays
+the last five minutes. The page connects to the Mosquitto broker on the Pi
+(WebSocket port 9001) and needs internet access once to load the MQTT
+client library, unless mqtt.min.js is placed next to dashboard.html.
+
+Without a rebuilt image, run the page locally instead:
+
+    cd board/rootfs-overlay/var/www
+    python -m http.server 8000
+
+and open http://localhost:8000/dashboard.html?host=<pi-ip>
