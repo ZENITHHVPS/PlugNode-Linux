@@ -1,2 +1,5 @@
-# Nanosecond date for Member 4's latency scripts
+# Enable NTP client
+CONFIG_NTPD=y
+
+# Enable nanosecond date support
 CONFIG_FEATURE_DATE_NANO=y
