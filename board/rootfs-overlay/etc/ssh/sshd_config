@@ -1,4 +1,5 @@
 HostKey /data/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ed25519_key
 AuthorizedKeysFile /etc/ssh/authorized_keys
 PubkeyAuthentication yes
 PasswordAuthentication no
