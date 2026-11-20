@@ -22,4 +22,4 @@ __pycache__/
 # Generated images and logs
 *.img
 *.img.xz
-*.log
+*.log*:Zone.Identifier
