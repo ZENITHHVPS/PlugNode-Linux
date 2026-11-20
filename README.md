@@ -1,19 +1,32 @@
 # OS_PlugNode-Linux project
 
-1. Problem Statement
-Traditional IoT gateways often require manual configuration, sensor-specific setup, and service restarts when integrating new devices. These requirements increase deployment complexity and maintenance effort. General-purpose operating systems may also include unnecessary services and components for a dedicated IoT gateway.
-This project aims to develop PlugNode Linux, a lightweight, application-specific Linux distribution for Raspberry Pi using Buildroot. The system will support selected sensors, automatic initialization and management of supported devices, MQTT-based communication, and persistent data buffering during network outages. Selected OS-level security measures will also be implemented. The customized distribution will be evaluated against Raspberry Pi OS Lite in terms of image size, memory usage, boot time, and running services.
-The prototype will integrate a DHT11 sensor for temperature and humidity monitoring and a PIR motion sensor for detecting movement. Both sensors use GPIO-based interfaces, allowing the project to demonstrate hardware interaction, device management, process supervision, and reliable data collection on a customized Linux system.
+PlugNode Linux is an application specific Linux distribution, built with Buildroot, that turns a Raspberry Pi 4 into a dedicated IoT gateway for a DHT11 temperature/humidity sensor and a PIR motion sensor. It boots from a USB drive, manages its sensors as supervised services, publishes readings over MQTT and its benchmarks are evaluated against Raspberry Pi OS Lite.
 
-2. Project Objectives
-Custom Linux Distribution: Build a minimal, bootable Linux image using Buildroot, with a tailored Linux kernel, root filesystem, and required IoT services.
-Hardware and Sensor Integration: Configure GPIO support and integrate two sensors: DHT11 for temperature and humidity measurements, and PIR for motion detection.
-Automatic Sensor Initialization and Management: Develop a sensor-management service that initializes the configured sensors, maintains a registry of supported devices and GPIO pins, handles sensor read failures, and retries initialization where appropriate without requiring a system reboot. Since both sensors use GPIO, the system will manage their configured connections rather than relying on I²C scanning or USB device identification.
-MQTT-Based Communication: Publish sensor readings and motion events through MQTT using standardized JSON messages containing device identity, measurement type, unit where applicable, timestamp, and value.
-Live Monitoring Dashboard: Develop a basic dashboard to display temperature, humidity, and motion status using data received through the MQTT pipeline.
-Reliability and Security: Implement persistent buffering during network outages, a read-only root filesystem with writable data storage, MQTT over TLS, and restricted remote access where feasible.
-Performance Evaluation: Compare PlugNode Linux with Raspberry Pi OS Lite using image size, RAM usage, boot time, and running services under documented and consistent test conditions.
-Documentation and Testing: Provide reproducible build instructions, architecture documentation, functional test results, and a final demonstration. Signed OTA updates and rollback will be attempted as advanced objectives if time permits.
+1.1 Problem Statement
+Traditional IoT gateways often need manual configuration, sensor-specific setup and service restarts when devices are added or fail, which raises deployment and maintenance effort. General purpose operating systems also carry components a dedicated gateway does not need.
+This project builds PlugNode Linux, a lightweight Linux distribution for the Raspberry Pi 4 that initialises and supervises its configured sensors automatically, publishes their data over MQTT, buffers readings during network outages and applies selected OS-level security measures. The distribution is compared with Raspberry Pi OS Lite on image size, memory use, boot time and running services.
+
+1.2 Objectives
+- Custom Linux distribution: a minimal, bootable Buildroot image with a tailored kernel, root filesystem and only the services the gateway needs.
+- Hardware and sensor integration: GPIO support for a DHT11 (temperature and humidity) and a PIR (motion) sensor.
+- Automatic sensor initialisation and management: a service that keeps a registry of configured sensors and their GPIO pins, handles read failures and retries without a reboot.
+- MQTT-based communication: standardised JSON messages carrying device identity, measurement type, unit, timestamp and value.
+- Live monitoring dashboard: temperature, humidity and motion status shown from the MQTT stream.
+- Reliability and security: persistent buffering during outages, a read-only root filesystem with separate writable storage, and key-based remote access.
+- Performance evaluation: a documented comparison with Raspberry Pi OS Lite on the same hardware.
+
+**Viewing the dashboard**
+
+Power on the PlugNode Pi on the same network as your computer.
+Find the Pi's IP address (router or hotspot device list, or plugnode-boot-report.txt on the boot partition of the USB drive).
+Open http:///dashboard.html in a browser.
+The page shows live temperature, humidity and motion. "Show graph" displays the last five minutes. The page connects to the Mosquitto broker on the Pi (WebSocket port 9001) and needs internet access once to load the MQTT client library, unless mqtt.min.js is placed next to dashboard.html.
+
+Without a rebuilt image, run the page locally instead:
+
+cd board/rootfs-overlay/var/www
+python -m http.server 8000
+and open http://localhost:8000/dashboard.html?host=
 
 ## Viewing the dashboard
 

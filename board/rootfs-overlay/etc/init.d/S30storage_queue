@@ -1,5 +1,5 @@
 #!/bin/sh
-# Member 3: mounts /data, prepares SSH host key, runs the queue sender
+# Member 3: mounts /data (if fstab hasn't already), prepares SSH host key, runs the queue sender
 DATA_DEV="/dev/sda3"
 DAEMON="/usr/bin/python3"
 SCRIPT="/opt/plugnode/buffer_manager.py"
@@ -7,11 +7,14 @@ PIDFILE="/var/run/buffer_manager.pid"
 LOGFILE="/var/log/buffer_manager.log"
 
 prepare_data() {
-    grep -q ' /data ' /proc/mounts && return 0
-    [ -b "$DATA_DEV" ] || { echo "no $DATA_DEV"; return 1; }
-    [ -n "$(blkid -s TYPE -o value "$DATA_DEV" 2>/dev/null)" ] || mkfs.ext4 -q -L plugnode-data "$DATA_DEV"
-    mkdir -p /data
-    mount -t ext4 -o rw,noatime,nodev,nosuid "$DATA_DEV" /data || return 1
+    # Mount only if fstab hasn't mounted it already
+    if ! grep -q ' /data ' /proc/mounts; then
+        [ -b "$DATA_DEV" ] || { echo "no $DATA_DEV"; return 1; }
+        [ -n "$(blkid -s TYPE -o value "$DATA_DEV" 2>/dev/null)" ] || mkfs.ext4 -q -L plugnode-data "$DATA_DEV"
+        mkdir -p /data
+        mount -t ext4 -o rw,noatime,nodev,nosuid "$DATA_DEV" /data || return 1
+    fi
+    # Always make sure the folders and the SSH host key exist
     mkdir -p /data/ssh /data/mosquitto
     chmod 755 /data
     chmod 700 /data/ssh
