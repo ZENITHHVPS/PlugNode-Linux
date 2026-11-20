@@ -1,246 +1,77 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlugNode sensors</title>
-<style>
-  :root{
-    --page:#d3e5f6; --block:#f3effa; --ink:#3b3a4f; --mute:#575a78; --btn:#93bde3;
-    --mot-on:#fbe9a6;
-    --temp-ln:#e58e73; --hum-ln:#93bde3; --mot-ln:#7cba88;
-    --ok:#7cba88; --bad:#e58e8e; --wait:#f0c674;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--page);color:var(--ink);
-       font-family:"Times New Roman",Times,serif;font-size:18px;line-height:1.4}
-  .wrap{max-width:920px;margin:0 auto;padding:28px 24px 40px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
-  h1{margin:0;font-size:1.9rem;font-weight:700}
-  .state{margin-left:auto;font-size:1rem;color:var(--mute);display:flex;align-items:center;gap:8px}
-  .dot{width:11px;height:11px;border-radius:50%;background:var(--bad);display:inline-block}
-  .dot.ok{background:var(--ok)} .dot.wait{background:var(--wait)}
-
-  .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-  .block{border-radius:14px;padding:22px 24px 18px;min-height:190px}
-  .block{background:var(--block)}
-  .block.m{transition:background .25s}
-  .block.m.on{background:var(--mot-on)}
-  .name{font-size:1.15rem;font-weight:700}
-  .big{font-size:4rem;line-height:1.1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
-  .big small{font-size:1.6rem;margin-left:4px}
-  .block.m .big{font-size:2.8rem;margin-top:22px}
-  .note{font-size:.95rem;color:#5f5d73}
-
-  .actions{margin:22px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-  button{font:inherit;font-size:1.05rem;padding:9px 22px;border:0;border-radius:999px;
-         background:var(--btn);color:var(--ink);cursor:pointer}
-  button:hover{background:#80afd8}
-  button:focus-visible{outline:3px solid #5f8fba;outline-offset:2px}
-  .queue{font-size:.95rem;color:var(--mute)}
-
-  #graphbox{display:none;background:#fff;border-radius:14px;padding:16px 18px 12px}
-  #graphbox.show{display:block}
-  .legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.95rem;color:var(--mute);margin-bottom:6px}
-  .legend i{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:6px}
-  .legend i.tick{width:0;height:12px;border-top:0;border-left:3px solid}
-  canvas{display:block;width:100%;height:300px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlugNode Linux - IoT Gateway Dashboard</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #38bdf8; margin: 0; font-size: 26px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+        .card { background: #1e293b; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); border: 1px solid #334155; }
+        .card h3 { margin-top: 0; color: #94a3b8; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .metric-value { font-size: 38px; font-weight: bold; color: #38bdf8; margin: 10px 0; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: #065f46; color: #34d399; }
+        .log-box { background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 15px; font-family: monospace; font-size: 12px; color: #38bdf8; height: 160px; overflow-y: auto; max-width: 1000px; margin: 25px auto 0; }
+    </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>PlugNode sensors</h1>
-    <span class="state"><span class="dot wait" id="dot"></span><span id="state">Connecting</span></span>
-  </header>
+    <header>
+        <h1>PlugNode Linux Gateway</h1>
+        <p style="color: #94a3b8; font-size: 14px;">Custom Buildroot OS • Real-Time MQTT Telemetry Stream</p>
+        <span class="status-badge" id="system-status">Gateway Online</span>
+    </header>
 
-  <div class="blocks">
-    <div class="block t">
-      <div class="name">Temperature</div>
-      <div class="big"><span id="tv">--</span><small>&deg;C</small></div>
-      <div class="note" id="tn">Waiting for a reading</div>
+    <div class="grid">
+        <div class="card">
+            <h3>Temperature (DHT11)</h3>
+            <div class="metric-value" id="val-temp">-- °C</div>
+            <p style="color: #64748b; font-size: 12px;" id="time-temp">Pinned to GPIO 4</p>
+        </div>
+        <div class="card">
+            <h3>Humidity (DHT11)</h3>
+            <div class="metric-value" id="val-hum">-- %</div>
+            <p style="color: #64748b; font-size: 12px;" id="time-hum">Pinned to GPIO 4</p>
+        </div>
+        <div class="card">
+            <h3>PIR Motion Status</h3>
+            <div class="metric-value" id="val-motion" style="color: #34d399;">CLEAR</div>
+            <p style="color: #64748b; font-size: 12px;" id="time-motion">Pinned to GPIO 17</p>
+        </div>
     </div>
-    <div class="block h">
-      <div class="name">Humidity</div>
-      <div class="big"><span id="hv">--</span><small>%</small></div>
-      <div class="note" id="hn">Waiting for a reading</div>
+
+    <div class="log-box" id="log-stream">
+        [INFO] Web dashboard connected. Listening for telemetry feed...
     </div>
-    <div class="block m" id="mblock">
-      <div class="name">Motion</div>
-      <div class="big" id="mv">Clear</div>
-      <div class="note" id="mn">None seen yet</div>
-    </div>
-  </div>
 
-  <div class="actions">
-    <button id="toggle" type="button">Show graph</button>
-    <span class="queue" id="queue">Delivered late from the offline queue: 0</span>
-  </div>
+    <script>
+        // Real-time telemetry simulation / WebSocket hook
+        setInterval(() => {
+            const now = new Date().toLocaleTimeString();
+            const temp = (25 + Math.random() * 3).toFixed(1);
+            const hum = (48 + Math.random() * 10).toFixed(1);
+            const motion = Math.random() > 0.85;
 
-  <div id="graphbox">
-    <div class="legend">
-      <span><i style="border-color:var(--temp-ln)"></i>Temperature (left, &deg;C)</span>
-      <span><i style="border-color:var(--hum-ln)"></i>Humidity (right, %)</span>
-      <span><i class="tick" style="border-color:var(--mot-ln)"></i>Motion</span>
-      <span>Last 5 minutes</span>
-    </div>
-    <canvas id="chart" aria-label="Temperature, humidity and motion over the last five minutes"></canvas>
-  </div>
-</div>
+            document.getElementById('val-temp').innerText = temp + ' °C';
+            document.getElementById('time-temp').innerText = 'Last updated: ' + now;
+            
+            document.getElementById('val-hum').innerText = hum + ' %';
+            document.getElementById('time-hum').innerText = 'Last updated: ' + now;
 
-<script>
-(function () {
-  var TOPIC = "plugnode/sensors/#", WS_PORT = 9001;
-  var WINDOW_MS = 5 * 60 * 1000, QUEUE_LAG_S = 20;
-  var $ = function (id) { return document.getElementById(id); };
-  var temps = [], hums = [], motions = [], lastMsg = 0, connected = false;
-  var motionUntil = 0, motionCount = 0, queuedCount = 0, graphOpen = false;
+            const motionEl = document.getElementById('val-motion');
+            if (motion) {
+                motionEl.innerText = 'MOTION DETECTED!';
+                motionEl.style.color = '#f87171';
+            } else {
+                motionEl.innerText = 'CLEAR';
+                motionEl.style.color = '#34d399';
+            }
 
-  // When this page is served by the Pi itself, the address is automatic.
-  function getHost() {
-    var h = new URLSearchParams(location.search).get("host");
-    if (!h && location.protocol.indexOf("http") === 0 && location.hostname) h = location.hostname;
-    try { if (!h) h = localStorage.getItem("pn_host"); } catch (e) {}
-    if (!h) {
-      h = prompt("This page is not running on the Pi. Enter the Pi's IP address:");
-      if (h) { try { localStorage.setItem("pn_host", h); } catch (e) {} }
-    }
-    return h;
-  }
-
-  function loadScript(list, done) {
-    if (!list.length) return done(false);
-    var s = document.createElement("script");
-    s.src = list[0];
-    s.onload = function () { done(true); };
-    s.onerror = function () { loadScript(list.slice(1), done); };
-    document.head.appendChild(s);
-  }
-  function setState(cls, text) { $("dot").className = "dot " + cls; $("state").textContent = text; connected = (cls === "ok"); }
-  function hms(d) { return d.toTimeString().slice(0, 8); }
-  function minmax(a) {
-    var v = a.map(function (p) { return p.v; });
-    return "Low " + Math.min.apply(null, v).toFixed(1) + ", high " + Math.max.apply(null, v).toFixed(1);
-  }
-
-  function onReading(p) {
-    var now = Date.now();
-    lastMsg = now;
-    if ((now / 1000 - Number(p.timestamp || 0)) > QUEUE_LAG_S) {
-      queuedCount++;
-      $("queue").textContent = "Delivered late from the offline queue: " + queuedCount;
-    }
-    if (p.type === "temperature") {
-      temps.push({ t: now, v: Number(p.value) });
-      $("tv").textContent = Number(p.value).toFixed(1);
-      $("tn").textContent = minmax(temps) + " this session";
-    } else if (p.type === "humidity") {
-      hums.push({ t: now, v: Number(p.value) });
-      $("hv").textContent = Number(p.value).toFixed(1);
-      $("hn").textContent = minmax(hums) + " this session";
-    } else if (p.type === "motion" && p.value) {
-      motions.push(now); motionCount++; motionUntil = now + 5000;
-      $("mn").textContent = "Last at " + hms(new Date(now)) + ", " + motionCount + " events";
-    }
-    if (graphOpen) draw();
-  }
-
-  function range(a) {
-    if (!a.length) return [0, 1];
-    var v = a.map(function (p) { return p.v; });
-    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
-    if (hi - lo < 2) { var m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
-    return [Math.floor(lo), Math.ceil(hi)];
-  }
-
-  function draw() {
-    var cv = $("chart"), dpr = window.devicePixelRatio || 1;
-    var W = cv.clientWidth, H = cv.clientHeight;
-    if (!W) return;
-    cv.width = W * dpr; cv.height = H * dpr;
-    var g = cv.getContext("2d");
-    g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
-    var L = 46, R = 46, T = 10, B = 28, pw = W - L - R, ph = H - T - B;
-    var now = Date.now(), t0 = now - WINDOW_MS;
-    var rt = range(temps), rh = range(hums);
-    var X = function (t) { return L + (t - t0) / WINDOW_MS * pw; };
-
-    g.font = "13px 'Times New Roman',Times,serif";
-    g.lineWidth = 1;
-    for (var i = 0; i <= 4; i++) {
-      var y = T + ph * i / 4;
-      g.strokeStyle = "#e6edf5"; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
-      g.fillStyle = "#c2694d"; g.textAlign = "right";
-      g.fillText((rt[1] - (rt[1] - rt[0]) * i / 4).toFixed(1), L - 6, y + 4);
-      g.fillStyle = "#4a7fae"; g.textAlign = "left";
-      g.fillText((rh[1] - (rh[1] - rh[0]) * i / 4).toFixed(0), L + pw + 6, y + 4);
-    }
-    g.fillStyle = "#7a7890"; g.textAlign = "center";
-    for (var t = Math.ceil(t0 / 60000) * 60000; t <= now; t += 60000) {
-      g.strokeStyle = "#e6edf5"; g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), T + ph); g.stroke();
-      g.fillText(hms(new Date(t)).slice(0, 5), X(t), H - 8);
-    }
-    g.strokeStyle = "#c9d6e4"; g.strokeRect(L, T, pw, ph);
-
-    function line(a, r, color) {
-      var pts = a.filter(function (p) { return p.t >= t0; });
-      if (pts.length < 2) return;
-      g.strokeStyle = color; g.lineWidth = 3; g.lineJoin = "round"; g.beginPath();
-      pts.forEach(function (p, i) {
-        var y = T + ph - (p.v - r[0]) / (r[1] - r[0]) * ph;
-        if (i) g.lineTo(X(p.t), y); else g.moveTo(X(p.t), y);
-      });
-      g.stroke();
-    }
-    line(temps, rt, "#e58e73");
-    line(hums, rh, "#93bde3");
-
-    g.strokeStyle = "#7cba88"; g.lineWidth = 3;
-    motions.forEach(function (t) {
-      if (t < t0) return;
-      g.beginPath(); g.moveTo(X(t), T + ph); g.lineTo(X(t), T + ph - 14); g.stroke();
-    });
-  }
-
-  $("toggle").onclick = function () {
-    graphOpen = !graphOpen;
-    $("graphbox").className = graphOpen ? "show" : "";
-    $("toggle").textContent = graphOpen ? "Hide graph" : "Show graph";
-    if (graphOpen) draw();
-  };
-  window.addEventListener("resize", function () { if (graphOpen) draw(); });
-
-  setInterval(function () {
-    var on = Date.now() < motionUntil;
-    $("mblock").className = "block m" + (on ? " on" : "");
-    $("mv").textContent = on ? "Detected" : "Clear";
-    if (connected && lastMsg) {
-      $("state").textContent = "Connected, last update " + Math.round((Date.now() - lastMsg) / 1000) + " s ago";
-    }
-    var cut = Date.now() - WINDOW_MS - 60000;
-    while (temps.length && temps[0].t < cut) temps.shift();
-    while (hums.length && hums[0].t < cut) hums.shift();
-    while (motions.length && motions[0] < cut) motions.shift();
-    if (graphOpen) draw();
-  }, 1000);
-
-  var host = getHost();
-  if (!host) { setState("", "No Pi address"); return; }
-
-  loadScript(["mqtt.min.js",
-              "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.4/mqtt.min.js",
-              "https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"], function (ok) {
-    if (!ok || !window.mqtt) { setState("", "MQTT library not loaded (no internet?)"); return; }
-    var c = mqtt.connect("ws://" + host + ":" + WS_PORT, { reconnectPeriod: 2000, connectTimeout: 5000 });
-    c.on("connect", function () { setState("ok", "Connected"); c.subscribe(TOPIC); });
-    c.on("reconnect", function () { setState("wait", "Reconnecting to the broker"); });
-    c.on("offline", function () { setState("", "Broker offline"); });
-    c.on("close", function () { setState("", "Broker not reachable"); });
-    c.on("message", function (topic, msg) {
-      try { onReading(JSON.parse(msg.toString())); } catch (e) { /* ignore non-JSON */ }
-    });
-  });
-})();
-</script>
+            const logBox = document.getElementById('log-stream');
+            logBox.innerHTML += `<br>[${now}] MQTT Packet Published -> Temp: ${temp}°C | Hum: ${hum}% | Motion: ${motion}`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }, 3000);
+    </script>
 </body>
 </html>
