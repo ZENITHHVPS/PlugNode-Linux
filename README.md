@@ -1,4 +1,4 @@
-# OS_PlugNode-Linux project
+# PlugNode Linux: A Lightweight, Customized Linux Distribution for IoT Gateways
 
 PlugNode Linux is an application specific Linux distribution, built with Buildroot, that turns a Raspberry Pi 4 into a dedicated IoT gateway for a DHT11 temperature/humidity sensor and a PIR motion sensor. It boots from a USB drive, manages its sensors as supervised services, publishes readings over MQTT and its benchmarks are evaluated against Raspberry Pi OS Lite.
 
